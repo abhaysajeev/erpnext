@@ -354,7 +354,9 @@ class AccountsController(TransactionBase):
 
 			pos_check_field = "is_pos" if self.doctype == "Sales Invoice" else "is_paid"
 			if cint(self.allocate_advances_automatically) and not cint(self.get(pos_check_field)):
-				self.set_advances()
+				from erpnext.accounts.services.advances import set_advances
+
+				set_advances(self)
 
 			self.set_advance_gain_or_loss()
 
@@ -1754,6 +1756,7 @@ class AccountsController(TransactionBase):
 	def set_advances(self):
 		"""Returns list of advances against Account, Party, Reference"""
 
+<<<<<<< HEAD
 		res = self.get_advance_entries(
 			include_unallocated=not cint(self.get("only_include_allocated_payments"))
 		)
@@ -1785,6 +1788,21 @@ class AccountsController(TransactionBase):
 				advance_row["account"] = d.paid_to
 
 			self.append("advances", advance_row)
+=======
+		# Advance rows show voucher amounts and remarks. Saving the invoice fills them without this check.
+		if not self.flags.ignore_permissions and not (
+			frappe.has_permission("Payment Entry", "read") and frappe.has_permission("Journal Entry", "read")
+		):
+			frappe.throw(
+				_("You need read permission on {0} and {1} to get advances.").format(
+					_("Payment Entry"), _("Journal Entry")
+				),
+				frappe.PermissionError,
+				title=_("Not Permitted"),
+			)
+
+		set_advances(self)
+>>>>>>> 1d821fb (fix(accounts): check voucher permission and company when fetching advances)
 
 	def get_advance_entries(self, include_unallocated=True):
 		party_account = []
