@@ -3,7 +3,12 @@ import copy
 import frappe
 from frappe import _
 from frappe.email import sendmail_to_system_managers
+<<<<<<< HEAD
 from frappe.query_builder.functions import Sum
+=======
+from frappe.query_builder import Criterion
+from frappe.query_builder.functions import IfNull, Sum
+>>>>>>> d92af42 (fix(accounts): book deferred entries only for the company of the Process Deferred Accounting)
 from frappe.utils import (
 	add_days,
 	add_months,
@@ -61,12 +66,21 @@ def build_conditions(process_type, account, company):
 		"item.deferred_revenue_account" if process_type == "Income" else "item.deferred_expense_account"
 	)
 
+	conditions = []
+	if company:
+		conditions.append(parent.company == company)
 	if account:
+<<<<<<< HEAD
 		conditions += f"AND {deferred_account}={frappe.db.escape(account)}"
 	elif company:
 		conditions += f"AND p.company = {frappe.db.escape(company)}"
 
 	return conditions
+=======
+		conditions.append(deferred_account == account)
+
+	return Criterion.all(conditions) if conditions else None
+>>>>>>> d92af42 (fix(accounts): book deferred entries only for the company of the Process Deferred Accounting)
 
 
 def convert_deferred_expense_to_expense(deferred_process, start_date=None, end_date=None, conditions=""):
