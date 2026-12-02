@@ -171,8 +171,6 @@ $.extend(erpnext, {
 });
 
 $.extend(erpnext.utils, {
-<<<<<<< HEAD
-=======
 	async load_serial_batch_titles(item_code, rows) {
 		await Promise.all(
 			[
@@ -217,7 +215,6 @@ $.extend(erpnext.utils, {
 		);
 	},
 
->>>>>>> 4649709 (refactor: pass GET / QUERY on non commiting http calls)
 	set_party_dashboard_indicators: function (frm) {
 		if (frm.doc.__onload && frm.doc.__onload.dashboard_info) {
 			var company_wise_info = frm.doc.__onload.dashboard_info;
